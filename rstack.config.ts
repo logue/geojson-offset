@@ -185,8 +185,16 @@ define.doc({
     {
       lang: 'en',
       label: 'English',
-      title: 'My Site',
-      description: 'My site description'
+      title: 'geojson-offset-ts',
+      description:
+        'Apply fixed or random coordinate offsets to GeoJSON with a lightweight TypeScript library.'
+    },
+    {
+      lang: 'ja',
+      label: '日本語',
+      title: 'geojson-offset-ts',
+      description:
+        '軽量な TypeScript ライブラリで、GeoJSON の座標に固定またはランダムなオフセットを適用します。'
     }
   ],
   // generate llms.txt

@@ -14,7 +14,7 @@ function validateGeoJSON<T extends GeoJSON>(
       '[geojson-offset] GeoJSON object cannot be null or undefined'
     );
   }
-  if (typeof geojson !== 'object' || !geojson.type) {
+  if (typeof geojson !== 'object') {
     throw new TypeError('[geojson-offset] Invalid GeoJSON object');
   }
 }
@@ -151,9 +151,9 @@ export const randomOffset = <T extends GeoJSON>(
   const xOffset = xMin + (xMax - xMin) * Math.random();
   const yOffset = yMin + (yMax - yMin) * Math.random();
   const zOffset =
-    zRange !== undefined
-      ? (zRange[0] ?? 0) + ((zRange[1] ?? 0) - (zRange[0] ?? 0)) * Math.random()
-      : undefined;
+    zRange === undefined
+      ? undefined
+      : (zRange[0] ?? 0) + ((zRange[1] ?? 0) - (zRange[0] ?? 0)) * Math.random();
 
   return offset(geojson, xOffset, yOffset, zOffset);
 };

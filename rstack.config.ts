@@ -6,6 +6,7 @@ import { readFileSync } from 'node:fs';
 
 import markdownPlugin from '@eslint/markdown';
 import prettierPlugin from 'eslint-config-prettier';
+import { configs as yamlConfigs } from 'eslint-plugin-yml';
 
 /**
  * The UMD name is used for the global variable name when the library
@@ -57,36 +58,39 @@ const createBuildDefines = () => ({
 
 const IGNORE_PATTERNS = [
   // AI agents skill docs.
+  '**/.agent/**',
   '**/.agents/**',
+  '**/.claude/**',
+  '**/.cursor/**',
+  '**/.windsurf/**',
   // Build intermediate artifacts.
   '**/.cache/**',
   '**/.data/**',
   '**/.mf/**',
   '**/.nitro/**',
   '**/.nuxt/**',
-  '**/.output/**',
+  '**/.pnpm/**',
   '**/.rstack/**',
   // Test coverage reports.
   '**/coverage/**',
-  '**/reports',
-  '**/test-results',
+  '**/e2e/**',
+  '**/playwright-report/**',
+  '**/reports/**',
+  '**/test-results/**',
   // Build artifacts.
   '**/demo/**',
-  '**/dist-ssr/**',
   '**/dist/**',
   '**/docs/**',
   '**/storybook-static/**',
-  // Grit (Biome Rules) source artifacts.
-  '**/grit/**',
-  // Node modules.
+  '**/target/**',
+  // Node modules
   '**/node_modules/**'
 ];
 
-const APP_FILES = [
-  '**/*.{ts,mts,tsx,js,mjs,jsx,json,jsonc,yml,yaml,mdx,vue,astro,svelte}'
-];
+const APP_FILES = ['**/*.{ts,mts,tsx,js,mjs,jsx,json,jsonc,vue,astro,svelte}'];
 const TEST_FILES = ['**/*.{test,spec}.{ts,mts,tsx,js,mjs,jsx}'];
 const DOC_FILES = ['**/*.{md,mdx}'];
+const YAML_FILES = ['**/*.{yml,yaml}'];
 
 /**
  * Rslib Config
@@ -149,39 +153,15 @@ define.lib({
           new RsdoctorRspackPlugin({
             // plugin options
             // @see {@link https://rsdoctor.rs/guide/start/features | Rsdoctor Docs}
+            output: {
+              // Do not output report in dist dir.
+              reportDir: '.rstack/'
+            }
           })
       ].filter(Boolean)
     }
   }
 });
-
-/**
- * Rsbuild (Demo application) config
- * @see {@link https://rsbuild.rs/config | Rsbuild Config}
- */
-/*
-define.app({
-  plugins: [pluginTypeCheck()],
-  output: {
-    assetPrefix: './',
-    distPath: {
-      root: 'demo'
-    },
-    filenameHash: true
-  },
-  html: {
-    template: './src-demo/index.html'
-  },
-  source: {
-    define: createBuildDefines(),
-    entry: {
-      index: './src-demo/index.ts'
-    },
-    include: ['./src'],
-    tsconfigPath: './tsconfig.rsbuild.json'
-  }
-});
-*/
 
 /**
  * Rspress Config
@@ -190,15 +170,16 @@ define.app({
  * @see {@link https://rstack.rs/guide/cli/doc | Doc Config}
  * @see {@link https://rspress.rs/api/ | Rspress Config}
  */
-/*
 define.doc({
   // Directory settings
   root: 'src-docs',
   outDir: 'docs',
-  base: `/${pkg.name}/`,
+  // If the package name and repository name are different, correct them as needed.
+  base: `/${pkg.name.slice(pkg.name.lastIndexOf('/') + 1)}/`,
   // Site information settings
   title: pkg.name,
   description: pkg.description,
+  head: [['meta', { name: 'author', content: pkg.author.name }]],
   lang: 'en',
   locales: [
     {
@@ -211,7 +192,7 @@ define.doc({
   // generate llms.txt
   llms: true
 });
-*/
+
 /**
  * Rstest Config
  * @see {@link https://rstest.rs/config/ | Rstest Config}
@@ -250,7 +231,13 @@ define.lint(
           ...globals.nodeBuiltin
         },
         parserOptions: {
-          project: ['./tsconfig.json']
+          project: [
+            './tsconfig.node.json',
+            // './tsconfig.rsbuild.json',
+            './tsconfig.rslib.json',
+            './tsconfig.rspress.json',
+            './tsconfig.rstest.json'
+          ]
         }
       }
     },
@@ -259,6 +246,7 @@ define.lint(
     js.configs.recommended,
     ts.configs.strictTypeChecked,
     ts.configs.stylisticTypeChecked,
+    importPlugin.configs.recommended,
     promisePlugin.configs.recommended,
     unicornPlugin.configs.recommended,
     // nodePlugin.configs.recommended,
@@ -267,11 +255,9 @@ define.lint(
     jsxA11yPlugin.configs.recommended,
 
     {
-      ...importPlugin.configs.recommended,
       files: APP_FILES,
       plugins: ['@typescript-eslint', 'import', 'promise', 'unicorn'],
       rules: {
-        ...importPlugin.configs.recommended.rules,
         '@typescript-eslint/array-type': [
           'error',
           {
@@ -348,27 +334,15 @@ define.lint(
       },
       settings: {
         'import/resolver': {
-          'eslint-import-resolver-custom-alias': {
-            alias: {
-              '@': './src',
-              '~': './node_modules'
-            },
-            extensions: [
-              '.js',
-              '.ts',
-              '.json',
-              '.jsonc',
-              '.yml',
-              '.yaml',
-              '.jsx',
-              '.tsx',
-              '.vue',
-              '.svelte',
-              '.astro'
+          typescript: {
+            project: [
+              './tsconfig.node.json',
+              // './tsconfig.rsbuild.json',
+              './tsconfig.rspress.json',
+              './tsconfig.rslib.json',
+              './tsconfig.rstest.json'
             ]
-          },
-          node: true,
-          typescript: true
+          }
         }
       }
     },
@@ -384,11 +358,17 @@ define.lint(
       }
     },
 
-    {
-      files: DOC_FILES,
-      plugins: ['markdown'],
-      ...markdownPlugin.configs.recommended
-    },
+    ...markdownPlugin.configs.recommended.map(config => ({
+      ...config,
+      language: 'markdown/gfm',
+      files: DOC_FILES
+    })),
+
+    ...yamlConfigs['flat/prettier'].map(config => ({
+      ...config,
+      files: YAML_FILES,
+      plugins: ['yml']
+    })),
     prettierPlugin.rules
   ]
 );

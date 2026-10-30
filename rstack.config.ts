@@ -1,5 +1,5 @@
 import { pluginTypeCheck } from '@rsbuild/plugin-type-check';
-import { RsdoctorRspackPlugin } from '@rsdoctor/rspack-plugin';
+import { RsdoctorRspackPlugin } from '@rsdoctor/core';
 import { define } from 'rstack';
 
 import { readFileSync } from 'node:fs';

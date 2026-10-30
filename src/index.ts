@@ -153,7 +153,8 @@ export const randomOffset = <T extends GeoJSON>(
   const zOffset =
     zRange === undefined
       ? undefined
-      : (zRange[0] ?? 0) + ((zRange[1] ?? 0) - (zRange[0] ?? 0)) * Math.random();
+      : (zRange[0] ?? 0) +
+        ((zRange[1] ?? 0) - (zRange[0] ?? 0)) * Math.random();
 
   return offset(geojson, xOffset, yOffset, zOffset);
 };

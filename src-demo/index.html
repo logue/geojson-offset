@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta
+      name="description"
+      content="Apply precise coordinate offsets to GeoJSON features in your browser."
+    />
+    <title>GeoJSON Offset Playground</title>
+  </head>
+  <body>
+    <main class="main-content">
+      <section class="intro" aria-labelledby="page-title">
+        <div>
+          <p class="eyebrow">GEOJSON TOOLKIT</p>
+          <h1 id="page-title">Shift your coordinates.</h1>
+          <p class="intro-copy">
+            Apply a precise offset to every coordinate in your GeoJSON. Your data stays in your
+            browser.
+          </p>
+        </div>
+        <a
+          class="source-link"
+          href="https://github.com/logue/geojson-offset"
+          target="_blank"
+          rel="noreferrer"
+        >
+          View on GitHub <span aria-hidden="true">↗</span>
+        </a>
+      </section>
+
+      <section class="workspace" aria-label="GeoJSON offset workspace">
+        <aside class="controls-panel">
+          <div class="panel-heading">
+            <span class="step-number">01</span>
+            <div>
+              <h2>Offset values</h2>
+              <p>Set the amount to add to each coordinate.</p>
+            </div>
+          </div>
+
+          <cds-number-input
+            id="x-offset"
+            label="X offset (longitude)"
+            type="number"
+            step="any"
+            value="0.01"
+          ></cds-number-input>
+          <cds-number-input
+            id="y-offset"
+            label="Y offset (latitude)"
+            type="number"
+            step="any"
+            value="-0.01"
+          ></cds-number-input>
+          <cds-number-input
+            id="z-offset"
+            label="Z offset (altitude, optional)"
+            type="number"
+            step="any"
+            allow-empty
+            placeholder="No change"
+          ></cds-number-input>
+
+          <div class="control-divider"></div>
+          <cds-button id="apply-button" kind="primary">
+            Apply offset <span aria-hidden="true">→</span>
+          </cds-button>
+          <cds-button id="reset-button" kind="ghost">Reset to example</cds-button>
+          <p class="privacy-note">
+            <span class="privacy-dot" aria-hidden="true"></span>
+            Processed locally in your browser
+          </p>
+        </aside>
+
+        <div class="editors">
+          <section class="editor-panel" aria-labelledby="input-heading">
+            <div class="editor-heading">
+              <div class="editor-title">
+                <span class="step-number">02</span>
+                <div>
+                  <h2 id="input-heading">Input GeoJSON</h2>
+                  <p>Edit or paste your data</p>
+                </div>
+              </div>
+              <cds-button id="upload-button" kind="tertiary" size="sm">Upload file</cds-button>
+              <input
+                id="file-input"
+                class="visually-hidden"
+                type="file"
+                accept=".json,.geojson,application/geo+json,application/json"
+                aria-label="Upload GeoJSON file"
+              />
+            </div>
+            <cds-textarea
+              id="input-json"
+              class="json-editor"
+              label="Input GeoJSON"
+              hide-label
+              rows="24"
+              spellcheck="false"
+              autocapitalize="off"
+              autocomplete="off"
+            ></cds-textarea>
+            <div class="editor-footer">
+              <span id="input-summary">GeoJSON input</span>
+              <cds-button id="load-example-button" kind="ghost" size="sm">
+                Load example
+              </cds-button>
+            </div>
+          </section>
+
+          <section class="editor-panel output-panel" aria-labelledby="output-heading">
+            <div class="editor-heading">
+              <div class="editor-title">
+                <span class="step-number">03</span>
+                <div>
+                  <h2 id="output-heading">Result</h2>
+                  <p id="result-summary">Apply an offset to see the result</p>
+                </div>
+              </div>
+              <div class="result-actions">
+                <cds-button id="copy-button" kind="tertiary" size="sm">Copy</cds-button>
+                <cds-button id="download-button" kind="primary" size="sm" disabled>
+                  Download
+                </cds-button>
+              </div>
+            </div>
+            <cds-textarea
+              id="output-json"
+              class="json-editor"
+              label="Offset GeoJSON result"
+              hide-label
+              rows="24"
+              readonly
+            ></cds-textarea>
+            <div class="editor-footer">
+              <span id="output-size">No result yet</span>
+              <span class="output-indicator"><span aria-hidden="true"></span> Output</span>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <cds-inline-notification
+        id="status-message"
+        kind="success"
+        low-contrast
+        hide-close-button
+      ></cds-inline-notification>
+    </main>
+  </body>
+</html>

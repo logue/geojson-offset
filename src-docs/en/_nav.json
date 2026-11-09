@@ -5,12 +5,13 @@
     "activeMatch": "/guide/"
   },
   {
-    "text": "API examples",
+    "text": "API",
     "link": "/api/",
     "activeMatch": "/api/"
   },
   {
-    "text": "Document",
-    "link": "https://rspress.rs/"
+    "text": "Playground",
+    "link": "/playground",
+    "activeMatch": "/playground"
   }
 ]

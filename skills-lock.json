@@ -11,7 +11,7 @@
       "source": "rstackjs/agent-skills",
       "sourceType": "github",
       "skillPath": "skills/rsdoctor-analysis/SKILL.md",
-      "computedHash": "9a0e5e0023148c482c1f75cba2dfd8f24a484f32da48568670ca40d7173d4845"
+      "computedHash": "6b5ea016ec7dbc34f155e367c15dc7d776b8b8106db55e1d8236ea4db0694177"
     },
     "rslib-best-practices": {
       "source": "rstackjs/agent-skills",
@@ -30,6 +30,12 @@
       "sourceType": "github",
       "skillPath": "skills/rspress-docs-generator/SKILL.md",
       "computedHash": "ac15a47048425a68fc671cf3754eef2b857e41db08354d09deb98f3bed1d6a1d"
+    },
+    "rstack-cli-docs": {
+      "source": "rstackjs/rstack-cli",
+      "sourceType": "github",
+      "skillPath": ".agents/skills/rstack-cli-docs/SKILL.md",
+      "computedHash": "8b5451af88d29195dc2f257543013ad66aa14a7791e401ab4cffdb11941cf27a"
     },
     "rstest-best-practices": {
       "source": "rstackjs/agent-skills",

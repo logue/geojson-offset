@@ -67,25 +67,31 @@
     "skills:update": "npx skills update",
     "prepare": "rs hooks && (npx --no-install skills --version >/dev/null 2>&1 && npx skills experimental_install --yes || echo '\\033[1;33m⚠️  [Warning] skills command not found. Skipped auto-installation of agent skills.\\033[0m')"
   },
+  "dependencies": {
+    "taze": "^21.3.0"
+  },
   "devDependencies": {
+    "@carbon/styles": "^1.119.0",
+    "@carbon/web-components": "^2.67.0",
     "@eslint/markdown": "^8.0.3",
     "@rsbuild/plugin-type-check": "^1.6.1",
-    "@rsdoctor/cli": "^2.0.0",
-    "@rsdoctor/rspack-plugin": "^1.6.5",
-    "@rspress/core": "^2.0.23",
+    "@rsdoctor/core": "^2.0.2",
+    "@rspress/core": "^2.1.1",
     "@tsconfig/node-lts": "^24.0.1",
-    "@types/node": "^26.6.5",
+    "@types/node": "^26.6.6",
+    "@types/react": "^19.3.0",
     "cross-env": "^10.1.0",
     "eslint-config-prettier": "^10.1.8",
-    "eslint-plugin-yml": "^3.9.0",
     "happy-dom": "^21.0.4",
-    "npm-run-all2": "^9.0.3",
-    "rimraf": "^6.1.3",
-    "rstack": "^0.8.5",
+    "npm-run-all2": "^9.0.4",
+    "prettier-plugin-yaml": "^1.3.1",
+    "react": "^19.3.1",
+    "rimraf": "^6.1.4",
+    "rstack": "^0.9.0",
     "typescript": "^7.0.2"
   },
   "peerDependencies": {
     "@types/geojson": ">=7946.0.16"
   },
-  "packageManager": "pnpm@12.14.0"
+  "packageManager": "pnpm@12.18.0"
 }

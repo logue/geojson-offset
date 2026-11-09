@@ -2,13 +2,7 @@ import { describe, expect, it } from 'rstack/test';
 
 import { offset, randomOffset } from '../index';
 
-import type {
-  Feature,
-  GeometryCollection,
-  LineString,
-  Point,
-  Polygon
-} from 'geojson';
+import type { Feature, GeometryCollection, LineString, Point, Polygon } from 'geojson';
 
 describe('offset()', () => {
   it('#1, should work with Point Geometry.', () => {
@@ -86,9 +80,7 @@ describe('offset()', () => {
     };
 
     offset(featureCollection, 1, 1);
-    expect(featureCollection.features[0]?.geometry.coordinates).to.deep.equal([
-      1, 1
-    ]);
+    expect(featureCollection.features[0]?.geometry.coordinates).to.deep.equal([1, 1]);
   });
 
   it('#6, should work with GeometryCollection', () => {

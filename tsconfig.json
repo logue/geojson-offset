@@ -6,6 +6,10 @@
     {
       "path": "./tsconfig.node.json"
     },
+    // For browser demo use
+    {
+      "path": "./tsconfig.rsbuild.json"
+    },
     // For documentation use
     {
       "path": "./tsconfig.rspress.json"

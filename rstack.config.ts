@@ -1,12 +1,10 @@
 import { pluginTypeCheck } from '@rsbuild/plugin-type-check';
-import { RsdoctorRspackPlugin } from '@rsdoctor/rspack-plugin';
+import { RsdoctorRspackPlugin } from '@rsdoctor/core';
 import { define } from 'rstack';
 
 import { readFileSync } from 'node:fs';
 
-import markdownPlugin from '@eslint/markdown';
 import prettierPlugin from 'eslint-config-prettier';
-import { configs as yamlConfigs } from 'eslint-plugin-yml';
 
 /**
  * The UMD name is used for the global variable name when the library
@@ -27,7 +25,7 @@ import { configs as yamlConfigs } from 'eslint-plugin-yml';
 const umdName = 'GeoJsonOffset'; // CHANGE THIS to your library's global variable name.
 
 /** Parse package.json content */
-const pkg = JSON.parse(readFileSync('./package.json', 'utf-8')) as {
+const packageJson = JSON.parse(readFileSync('./package.json', 'utf-8')) as {
   name: string;
   description: string;
   author: {
@@ -41,18 +39,18 @@ const pkg = JSON.parse(readFileSync('./package.json', 'utf-8')) as {
 
 const buildDate = new Date().toISOString();
 const bannerText = `/**
-* ${pkg.name}
+* ${packageJson.name}
 *
-* @description ${pkg.description}
-* @author ${pkg.author.name} <${pkg.author.email}>
-* @license ${pkg.license}
-* @version ${pkg.version}
-* @see {@link ${pkg.homepage}}
+* @description ${packageJson.description}
+* @author ${packageJson.author.name} <${packageJson.author.email}>
+* @license ${packageJson.license}
+* @version ${packageJson.version}
+* @see {@link ${packageJson.homepage}}
 */
 `;
 
 const createBuildDefines = () => ({
-  'import.meta.env.APP_VERSION': JSON.stringify(pkg.version),
+  'import.meta.env.APP_VERSION': JSON.stringify(packageJson.version),
   'import.meta.env.BUILD_DATE': JSON.stringify(buildDate)
 });
 
@@ -70,6 +68,7 @@ const IGNORE_PATTERNS = [
   '**/.nitro/**',
   '**/.nuxt/**',
   '**/.pnpm/**',
+  '**/.rsdoctor/**',
   '**/.rstack/**',
   // Test coverage reports.
   '**/coverage/**',
@@ -89,8 +88,6 @@ const IGNORE_PATTERNS = [
 
 const APP_FILES = ['**/*.{ts,mts,tsx,js,mjs,jsx,json,jsonc,vue,astro,svelte}'];
 const TEST_FILES = ['**/*.{test,spec}.{ts,mts,tsx,js,mjs,jsx}'];
-const DOC_FILES = ['**/*.{md,mdx}'];
-const YAML_FILES = ['**/*.{yml,yaml}'];
 
 /**
  * Rslib Config
@@ -164,6 +161,32 @@ define.lib({
 });
 
 /**
+ * Rsbuild (Demo application) config
+ * @see {@link https://rsbuild.rs/config | Rsbuild Config}
+ */
+define.app({
+  plugins: [pluginTypeCheck()],
+  output: {
+    assetPrefix: './',
+    distPath: {
+      root: './src-docs/public/demo/'
+    },
+    filenameHash: true
+  },
+  html: {
+    template: './src-demo/index.html'
+  },
+  source: {
+    define: createBuildDefines(),
+    entry: {
+      index: './src-demo/index.ts'
+    },
+    include: ['./src'],
+    tsconfigPath: './tsconfig.rsbuild.json'
+  }
+});
+
+/**
  * Rspress Config
  * To use this, you will need to install @rspress/core separately.
  *
@@ -175,26 +198,30 @@ define.doc({
   root: 'src-docs',
   outDir: 'docs',
   // If the package name and repository name are different, correct them as needed.
-  base: `/${pkg.name.slice(pkg.name.lastIndexOf('/') + 1)}/`,
+  base: `/${packageJson.name.slice(packageJson.name.lastIndexOf('/') + 1)}/`,
+  route: {
+    exclude: ['components/**']
+  },
+  themeConfig: {
+    socialLinks: [
+      {
+        icon: 'github',
+        mode: 'link',
+        content: packageJson.homepage
+      }
+    ]
+  },
   // Site information settings
-  title: pkg.name,
-  description: pkg.description,
-  head: [['meta', { name: 'author', content: pkg.author.name }]],
+  title: packageJson.name,
+  description: packageJson.description,
+  head: [['meta', { name: 'author', content: packageJson.author.name }]],
   lang: 'en',
   locales: [
     {
       lang: 'en',
       label: 'English',
-      title: 'geojson-offset-ts',
-      description:
-        'Apply fixed or random coordinate offsets to GeoJSON with a lightweight TypeScript library.'
-    },
-    {
-      lang: 'ja',
-      label: '日本語',
-      title: 'geojson-offset-ts',
-      description:
-        '軽量な TypeScript ライブラリで、GeoJSON の座標に固定またはランダムなオフセットを適用します。'
+      title: 'My Site',
+      description: 'My site description'
     }
   ],
   // generate llms.txt
@@ -234,14 +261,14 @@ define.lint(
     {
       ignores: IGNORE_PATTERNS,
       languageOptions: {
-        lobals: {
+        globals: {
           ...globals.browser,
           ...globals.nodeBuiltin
         },
         parserOptions: {
           project: [
             './tsconfig.node.json',
-            // './tsconfig.rsbuild.json',
+            './tsconfig.rsbuild.json',
             './tsconfig.rslib.json',
             './tsconfig.rspress.json',
             './tsconfig.rstest.json'
@@ -263,6 +290,7 @@ define.lint(
     jsxA11yPlugin.configs.recommended,
 
     {
+      name: 'Application',
       files: APP_FILES,
       plugins: ['@typescript-eslint', 'import', 'promise', 'unicorn'],
       rules: {
@@ -275,10 +303,7 @@ define.lint(
 
         // Keep project lint behavior aligned with the previous baseline.
         '@typescript-eslint/ban-ts-comment': 'off',
-        '@typescript-eslint/consistent-generic-constructors': [
-          'error',
-          'type-annotation'
-        ],
+        '@typescript-eslint/consistent-generic-constructors': ['error', 'type-annotation'],
         '@typescript-eslint/explicit-function-return-type': 'off',
 
         // Ignore intentionally unused identifiers with underscore prefix.
@@ -311,15 +336,7 @@ define.lint(
             alphabetize: {
               order: 'asc'
             },
-            groups: [
-              'builtin',
-              'external',
-              'parent',
-              'sibling',
-              'index',
-              'object',
-              'type'
-            ],
+            groups: ['builtin', 'external', 'parent', 'sibling', 'index', 'object', 'type'],
             'newlines-between': 'always',
             pathGroups: [
               {
@@ -345,7 +362,7 @@ define.lint(
           typescript: {
             project: [
               './tsconfig.node.json',
-              // './tsconfig.rsbuild.json',
+              './tsconfig.rsbuild.json',
               './tsconfig.rspress.json',
               './tsconfig.rslib.json',
               './tsconfig.rstest.json'
@@ -357,6 +374,7 @@ define.lint(
 
     {
       // Test files intentionally import from parent directories.
+      name: 'Tests',
       files: TEST_FILES,
       ...rstestPlugin.configs.recommended,
       rules: {
@@ -365,18 +383,18 @@ define.lint(
         'import/no-relative-parent-imports': 'off'
       }
     },
-
-    ...markdownPlugin.configs.recommended.map(config => ({
-      ...config,
-      language: 'markdown/gfm',
-      files: DOC_FILES
-    })),
-
-    ...yamlConfigs['flat/prettier'].map(config => ({
-      ...config,
-      files: YAML_FILES,
-      plugins: ['yml']
-    })),
+    {
+      // Since env.d.ts is a definition file, it does not check for some errors.
+      name: 'env.d.ts file',
+      files: ['**/env.d.ts'],
+      rules: {
+        '@typescript-eslint/ban-types': 'off',
+        '@typescript-eslint/no-empty-object-type': 'off',
+        '@typescript-eslint/no-explicit-any': 'off',
+        'unicorn/name-replacements': 'off'
+      }
+    },
+    // Finally, disable any conflicts with Prettier's settings.
     prettierPlugin.rules
   ]
 );
@@ -386,7 +404,7 @@ define.lint(
  * @see {@link https://prettier.io/docs/options | Prettier Options}
  */
 define.fmt({
-  printWidth: 80,
+  printWidth: 100,
   tabWidth: 2,
   useTabs: false,
   semi: true,
@@ -396,6 +414,7 @@ define.fmt({
   bracketSameLine: false,
   arrowParens: 'avoid',
   endOfLine: 'lf',
+  plugins: ['prettier-plugin-yaml'],
   // Bellow is rstack options
   // see https://rstack.rs/guide/formatting
   ignorePatterns: IGNORE_PATTERNS,
@@ -407,6 +426,6 @@ define.fmt({
  * @see {@link https://rstack.rs/guide/cli/hooks | Git Hooks}
  */
 define.staged({
-  '*.{js,jsx,ts,tsx,mjs,cjs,mts,cts}': ['rs lint --fix', 'rs fmt'],
-  '*.{json,md,mdx,css,scss,less,html,yml,yaml}': 'rs fmt'
+  '*.{js,ts,cjs,mjs,d.cts,d.mts,jsx,tsx}': ['rs lint --fix', 'rs fmt'],
+  '*.{json,jsonc,md,mdx,yml,yaml,css,scss,less,html,vue}': 'rs fmt'
 });

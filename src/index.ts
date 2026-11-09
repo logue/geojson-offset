@@ -6,13 +6,9 @@ export { Meta } from './types/Meta';
  * Validates if a GeoJSON object is valid and non-null
  * @param geojson - GeoJSON object to validate
  */
-function validateGeoJSON<T extends GeoJSON>(
-  geojson: T | null | undefined
-): asserts geojson is T {
+function validateGeoJSON<T extends GeoJSON>(geojson: T | null | undefined): asserts geojson is T {
   if (geojson == undefined) {
-    throw new TypeError(
-      '[geojson-offset] GeoJSON object cannot be null or undefined'
-    );
+    throw new TypeError('[geojson-offset] GeoJSON object cannot be null or undefined');
   }
   if (typeof geojson !== 'object') {
     throw new TypeError('[geojson-offset] Invalid GeoJSON object');
@@ -37,15 +33,11 @@ export const offset = <T extends GeoJSON>(
   validateGeoJSON(geojson);
 
   if (!Number.isFinite(xOffset) || !Number.isFinite(yOffset)) {
-    throw new RangeError(
-      '[geojson-offset] Offset values must be finite numbers'
-    );
+    throw new RangeError('[geojson-offset] Offset values must be finite numbers');
   }
 
   if (zOffset !== undefined && !Number.isFinite(zOffset)) {
-    throw new RangeError(
-      '[geojson-offset] Z-offset value must be a finite number'
-    );
+    throw new RangeError('[geojson-offset] Z-offset value must be a finite number');
   }
 
   switch (geojson.type) {
@@ -76,20 +68,13 @@ export const offset = <T extends GeoJSON>(
       );
       break;
     case 'MultiPolygon':
-      for (const polygon of (
-        geojson as GeoJSON & { coordinates: Position[][][] }
-      ).coordinates) {
+      for (const polygon of (geojson as GeoJSON & { coordinates: Position[][][] }).coordinates) {
         coordinateNestedArrayOffset(polygon, xOffset, yOffset, zOffset);
       }
       break;
     case 'Feature':
       if ((geojson as GeoJSON & { geometry: GeoJSON | null }).geometry) {
-        offset(
-          (geojson as GeoJSON & { geometry: GeoJSON }).geometry,
-          xOffset,
-          yOffset,
-          zOffset
-        );
+        offset((geojson as GeoJSON & { geometry: GeoJSON }).geometry, xOffset, yOffset, zOffset);
       }
       break;
     case 'FeatureCollection':
@@ -98,8 +83,7 @@ export const offset = <T extends GeoJSON>(
       }
       break;
     case 'GeometryCollection':
-      for (const geometry of (geojson as { geometries: GeoJSON[] })
-        .geometries) {
+      for (const geometry of (geojson as { geometries: GeoJSON[] }).geometries) {
         offset(geometry, xOffset, yOffset, zOffset);
       }
       break;
@@ -126,21 +110,12 @@ export const randomOffset = <T extends GeoJSON>(
   yRange: Position,
   zRange?: Position
 ): T => {
-  if (
-    !Array.isArray(xRange) ||
-    xRange.length < 2 ||
-    !Array.isArray(yRange) ||
-    yRange.length < 2
-  ) {
-    throw new RangeError(
-      '[geojson-offset] Range arrays must have at least 2 elements'
-    );
+  if (!Array.isArray(xRange) || xRange.length < 2 || !Array.isArray(yRange) || yRange.length < 2) {
+    throw new RangeError('[geojson-offset] Range arrays must have at least 2 elements');
   }
 
   if (zRange !== undefined && (!Array.isArray(zRange) || zRange.length < 2)) {
-    throw new RangeError(
-      '[geojson-offset] Z-range array must have at least 2 elements'
-    );
+    throw new RangeError('[geojson-offset] Z-range array must have at least 2 elements');
   }
 
   const xMin = xRange[0] ?? 0;
@@ -165,12 +140,7 @@ export const randomOffset = <T extends GeoJSON>(
  * @param y - Offset Y
  * @param z - Offset Z (optional)
  */
-const pointOffset = (
-  coordinates: Position,
-  x: number,
-  y: number,
-  z?: number
-): void => {
+const pointOffset = (coordinates: Position, x: number, y: number, z?: number): void => {
   coordinates[0] += x;
   coordinates[1] += y;
   if (z !== undefined && coordinates.length > 2) {
@@ -185,12 +155,7 @@ const pointOffset = (
  * @param y - Offset Y
  * @param z - Offset Z (optional)
  */
-const coordinateArrayOffset = (
-  coordinates: Position[],
-  x: number,
-  y: number,
-  z?: number
-): void => {
+const coordinateArrayOffset = (coordinates: Position[], x: number, y: number, z?: number): void => {
   for (const point of coordinates) {
     pointOffset(point, x, y, z);
   }

@@ -1,8 +1,17 @@
 import { describe, expect, it } from 'rstack/test';
 
-import { offset, randomOffset } from '../index';
+import type {
+  Feature,
+  GeometryCollection,
+  LineString,
+  MultiLineString,
+  MultiPoint,
+  MultiPolygon,
+  Point,
+  Polygon
+} from 'geojson';
 
-import type { Feature, GeometryCollection, LineString, Point, Polygon } from 'geojson';
+import { offset, randomOffset } from '@/index';
 
 describe('offset()', () => {
   it('#1, should work with Point Geometry.', () => {
@@ -111,6 +120,103 @@ describe('offset()', () => {
         [2, 2]
       ]
     });
+  });
+
+  it('should handle every geometry coordinate nesting and optional Z offsets', () => {
+    const geometries: GeometryCollection = {
+      type: 'GeometryCollection',
+      geometries: [
+        { type: 'Point', coordinates: [0, 0, 10] },
+        {
+          type: 'MultiPoint',
+          coordinates: [
+            [0, 0],
+            [1, 1]
+          ]
+        } satisfies MultiPoint,
+        {
+          type: 'MultiLineString',
+          coordinates: [
+            [
+              [0, 0],
+              [1, 1]
+            ]
+          ]
+        } satisfies MultiLineString,
+        {
+          type: 'MultiPolygon',
+          coordinates: [
+            [
+              [
+                [0, 0],
+                [1, 1],
+                [0, 1],
+                [0, 0]
+              ]
+            ]
+          ]
+        } satisfies MultiPolygon
+      ]
+    };
+
+    offset(geometries, 1, 2, 3);
+
+    expect(geometries.geometries).to.deep.equal([
+      { type: 'Point', coordinates: [1, 2, 13] },
+      {
+        type: 'MultiPoint',
+        coordinates: [
+          [1, 2],
+          [2, 3]
+        ]
+      },
+      {
+        type: 'MultiLineString',
+        coordinates: [
+          [
+            [1, 2],
+            [2, 3]
+          ]
+        ]
+      },
+      {
+        type: 'MultiPolygon',
+        coordinates: [
+          [
+            [
+              [1, 2],
+              [2, 3],
+              [1, 3],
+              [1, 2]
+            ]
+          ]
+        ]
+      }
+    ]);
+  });
+
+  it('should leave a feature with null geometry unchanged', () => {
+    const feature: Feature<null> = {
+      type: 'Feature',
+      // GeoJSON permits a null geometry for features without geometry.
+      // eslint-disable-next-line unicorn/no-null
+      geometry: null,
+      properties: {}
+    };
+
+    expect(offset(feature, 1, 1)).to.equal(feature);
+    // eslint-disable-next-line unicorn/no-null
+    expect(feature.geometry).to.equal(null);
+  });
+
+  it('should reject non-finite offsets without modifying coordinates', () => {
+    const geometry: Point = { type: 'Point', coordinates: [0, 0] };
+
+    expect(() => offset(geometry, Infinity, 1)).to.throw(
+      RangeError,
+      '[geojson-offset] Offset values must be finite numbers'
+    );
+    expect(geometry.coordinates).to.deep.equal([0, 0]);
   });
 });
 

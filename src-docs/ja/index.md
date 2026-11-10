@@ -28,3 +28,23 @@ features:
     details: TypeScript で実装され、型付きの GeoJSON を扱うための型定義を含みます。
     icon: 📘
 ---
+
+## クイックスタート
+
+パッケージをインストールします。
+
+```bash
+pnpm add geojson-offset-ts
+```
+
+GeoJSON オブジェクトにオフセットを適用します。
+
+```ts
+import { offset } from 'geojson-offset-ts';
+
+const point = { type: 'Point' as const, coordinates: [-78, 48] };
+offset(point, 1, -2);
+console.log(point.coordinates); // [-77, 46]
+```
+
+入力オブジェクトはその場で変更され、関数から同じオブジェクトが返されます。オフセットは座標値に直接加算され、単位や座標参照系の変換は行われません。ランダムオフセットや Z 座標の扱いは[API の使用例](/api/)を参照してください。

@@ -11,7 +11,7 @@ English | [日本語](README.ja.md)
 [![GitHub Sponsors](https://img.shields.io/github/sponsors/logue?label=Sponsor&logo=github&color=ea4aaa)](https://github.com/sponsors/logue)
 
 Add offsets to GeoJSON coordinates in place.
-This package is written in TypeScript and provides helpers for both deterministic and random coordinate offsets.
+This TypeScript library provides helpers for both deterministic and random coordinate offsets.
 
 ## Installation
 
@@ -19,9 +19,25 @@ This package is written in TypeScript and provides helpers for both deterministi
 pnpm add geojson-offset-ts
 ```
 
+## Supported types
+
+The library supports the following GeoJSON types:
+
+- Point
+- MultiPoint
+- LineString
+- MultiLineString
+- Polygon
+- MultiPolygon
+- Feature
+- FeatureCollection
+- GeometryCollection
+
+Features with `geometry: null` are left unchanged. [TopoJSON](https://github.com/topojson/topojson) is not supported; convert it to GeoJSON before using this package.
+
 ## Usage
 
-> The functions mutate the input object in place. If you need to preserve the original geometry, create a copy before calling them.
+> Both functions mutate the input object in place and return that same object. Copy the GeoJSON first if you need to preserve the original.
 
 ```ts
 import { offset, randomOffset } from 'geojson-offset-ts';
@@ -47,39 +63,25 @@ randomOffset(geojson, [0, 10], [-10, 10]);
 randomOffset(geojson, [0, 10], [-10, 10], [-5, 5]);
 ```
 
-## Supported types
-
-The library supports the following GeoJSON types:
-
-- Point
-- MultiPoint
-- LineString
-- MultiLineString
-- Polygon
-- MultiPolygon
-- Feature
-- FeatureCollection
-- GeometryCollection
-
-[TopoJSON](https://github.com/topojson/topojson) is not supported. Convert it to GeoJSON before using this package.
-
 ## API
 
 ### offset(geojson, xOffset, yOffset, zOffset?)
 
-Applies a fixed offset to all coordinates in the supplied GeoJSON value.
+Adds the same fixed offset to the coordinates in the supplied GeoJSON value and returns the mutated value.
 
-- `xOffset`: offset for the X coordinate
-- `yOffset`: offset for the Y coordinate
-- `zOffset`: optional offset for the Z coordinate
+- `xOffset`: finite offset for the X coordinate
+- `yOffset`: finite offset for the Y coordinate
+- `zOffset`: optional finite offset for the Z coordinate. It is added only to positions that already have a Z coordinate; 2D positions remain 2D.
 
 ### randomOffset(geojson, xRange, yRange, zRange?)
 
-Applies a random offset within the provided ranges.
+Selects one random offset from each range and applies those same X, Y, and optional Z offsets to the entire GeoJSON value.
 
 - `xRange`: `[min, max]` for the X coordinate
 - `yRange`: `[min, max]` for the Y coordinate
 - `zRange`: optional `[min, max]` for the Z coordinate
+
+Each range must contain at least two finite numbers. Offsets are added directly to coordinate values; the library does not convert units or coordinate reference systems.
 
 ## Development
 

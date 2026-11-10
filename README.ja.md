@@ -33,11 +33,12 @@ pnpm add geojson-offset-ts
 - FeatureCollection
 - GeometryCollection
 
+Feature の `geometry` が `null` の場合、その Feature は変更されません。
 [TopoJSON](https://github.com/topojson/topojson) はサポートしていません。利用前に GeoJSON に変換してください。
 
 ## 使い方
 
-> この関数は入力オブジェクトをその場で変更します。元のジオメトリを保持したい場合は、呼び出し前にコピーを作成してください。
+> どちらの関数も入力オブジェクトをその場で変更し、同じオブジェクトを返します。元の GeoJSON を保持したい場合は、呼び出し前にコピーを作成してください。
 
 ```ts
 import { offset, randomOffset } from 'geojson-offset-ts';
@@ -67,19 +68,23 @@ randomOffset(geojson, [0, 10], [-10, 10], [-5, 5]);
 
 ### offset(geojson, xOffset, yOffset, zOffset?)
 
-指定した GeoJSON オブジェクト内の全座標に、固定のオフセットを適用します。
+指定した GeoJSON オブジェクト内の座標に、同じ固定オフセットを加算し、変更後のオブジェクトを返します。
 
-- `xOffset`: X 座標へのオフセット
-- `yOffset`: Y 座標へのオフセット
-- `zOffset`: 任意。Z 座標へのオフセット
+- `xOffset`: 有限な X 座標のオフセット
+- `yOffset`: 有限な Y 座標のオフセット
+- `zOffset`: 任意。有限な Z 座標のオフセット。Z 座標を持つ位置にのみ加算され、2次元座標にZ座標は追加されません。
 
 ### randomOffset(geojson, xRange, yRange, zRange?)
 
-指定した範囲内のランダムな値でオフセットを適用します。
+各範囲からランダムなオフセットを1つ選び、同じ X・Y と任意の Z の値を GeoJSON 全体に適用します。
 
 - `xRange`: X 座標用の `[min, max]`
 - `yRange`: Y 座標用の `[min, max]`
 - `zRange`: 任意。Z 座標用の `[min, max]`
+
+各範囲には有限な数値を2つ以上指定してください。Feature の `geometry` が `null` の場合、その Feature は変更されません。
+
+オフセットは座標値に直接加算されます。距離単位や座標参照系の変換は行いません。
 
 ## 開発
 

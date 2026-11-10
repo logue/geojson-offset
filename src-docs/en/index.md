@@ -28,3 +28,23 @@ features:
     details: Written in TypeScript and includes type declarations for typed GeoJSON workflows.
     icon: 📘
 ---
+
+## Quick start
+
+Install the package:
+
+```bash
+pnpm add geojson-offset-ts
+```
+
+Apply an offset to a GeoJSON object:
+
+```ts
+import { offset } from 'geojson-offset-ts';
+
+const point = { type: 'Point' as const, coordinates: [-78, 48] };
+offset(point, 1, -2);
+console.log(point.coordinates); // [-77, 46]
+```
+
+The input object is modified in place and returned. Offsets are added directly to coordinate values; no unit or coordinate reference system conversion is performed. See the [API examples](/api/) for random offsets and Z-coordinate behavior.

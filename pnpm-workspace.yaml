@@ -11,8 +11,3 @@ overrides:
 # If you use rust, comment out bellow:
 # cargo:
 #  enabled: true
-
-# Agent skills
-skills:
-  dirs:
-    - .agents/skills

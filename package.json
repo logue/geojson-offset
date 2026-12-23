@@ -16,7 +16,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git@github.com:logue/geojson-offset.git"
+    "url": "git+https://github.com/logue/geojson-offset.git"
   },
   "license": "MIT",
   "author": {

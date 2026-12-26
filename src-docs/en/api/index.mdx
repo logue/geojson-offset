@@ -1,59 +1,49 @@
 ---
-title: API examples
-description: Learn how to apply fixed and random offsets to GeoJSON and understand mutation and coordinate handling.
+title: API Overview
+description: Overview of the geojson-offset-ts API — offset, randomOffset, and the package metadata.
 ---
 
-# API examples
+# API Overview
 
-Install the package with pnpm:
-
-```bash
-pnpm add geojson-offset-ts
-```
-
-## Supported GeoJSON types
-
-The library supports Point, MultiPoint, LineString, MultiLineString, Polygon, MultiPolygon, Feature, FeatureCollection, and GeometryCollection. A Feature with `geometry: null` is left unchanged. TopoJSON is not supported.
-
-## Apply a fixed offset
-
-`offset` adds the specified values to coordinates and returns the same GeoJSON object. It modifies the input in place.
+| Page                            | Content                                             |
+| ------------------------------- | --------------------------------------------------- |
+| [offset](./offset)              | Adds fixed values to every position.                |
+| [randomOffset](./random-offset) | Adds values picked at random from the given ranges. |
 
 ```ts
-import type { FeatureCollection, Point } from 'geojson';
-import { offset } from 'geojson-offset-ts';
+import { offset, randomOffset } from 'geojson-offset-ts';
 
-const geojson: FeatureCollection<Point> = {
-  type: 'FeatureCollection',
-  features: [
-    {
-      type: 'Feature',
-      geometry: { type: 'Point', coordinates: [-78, 48] },
-      properties: {}
-    }
-  ]
-};
-
-offset(geojson, 1, -2);
-console.log(geojson.features[0]?.geometry.coordinates);
-// [ -77, 46 ]
+offset(geojson, 0.01, -0.01);
+randomOffset(geojson, [-0.01, 0.01], [-0.01, 0.01]);
 ```
 
-The optional third offset changes the Z coordinate only for positions that already have one. It does not add a Z coordinate to 2D positions:
+Both functions change the object you pass in and return that same object.
+
+## Accepted values
+
+The `geojson` argument accepts these types from [`@types/geojson`](https://www.npmjs.com/package/@types/geojson):
+
+- `Geometry`, which includes `GeometryCollection`
+- `Feature`, including a feature with `geometry: null`
+- `FeatureCollection`
+
+The return type is the type of the argument. For example, a `Feature<Point>` is returned as a `Feature<Point>`.
+
+:::tip Object literals in TypeScript
+TypeScript infers `type: 'Point'` as `string` when an object is assigned to a variable. Add a type annotation, such as `const point: Point = { … }`, so that the object is accepted.
+:::
+
+## `Meta`
+
+The version and build date of the package:
 
 ```ts
-offset(geojson, 1, -2, 0.5);
+import { Meta } from 'geojson-offset-ts';
+
+console.log(Meta.version, Meta.date);
 ```
 
-## Apply a random offset
-
-`randomOffset` selects one X and Y offset from the given `[min, max]` ranges and applies the same selected offsets to every position in the object. The optional Z range works the same way. Each range must contain at least two finite numbers.
-
-```ts
-import { randomOffset } from 'geojson-offset-ts';
-
-randomOffset(geojson, [-1, 1], [-2, 2]);
-randomOffset(geojson, [-1, 1], [-2, 2], [-0.5, 0.5]);
-```
-
-Features with `geometry: null` are left unchanged. X, Y, and a supplied Z offset must be finite numbers. Offsets are added directly to coordinate values; the library does not convert units or coordinate reference systems. Copy the GeoJSON first if you need to keep the original unchanged.
+| Property  | Type     | Description                    |
+| --------- | -------- | ------------------------------ |
+| `version` | `string` | Package version.               |
+| `date`    | `string` | Build date in ISO 8601 format. |

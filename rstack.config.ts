@@ -1,3 +1,4 @@
+import { pluginSass } from '@rsbuild/plugin-sass';
 import { pluginTypeCheck } from '@rsbuild/plugin-type-check';
 import { RsdoctorRspackPlugin } from '@rsdoctor/core';
 import { define } from 'rstack';
@@ -166,7 +167,7 @@ define.lib({
  * @see {@link https://rsbuild.rs/config | Rsbuild Config}
  */
 define.app({
-  plugins: [pluginTypeCheck()],
+  plugins: [pluginSass(), pluginTypeCheck()],
   output: {
     assetPrefix: './',
     distPath: {
@@ -198,10 +199,14 @@ define.doc({
   // Directory settings
   root: 'src-docs',
   outDir: 'docs',
-  // If the package name and repository name are different, correct them as needed.
-  base: `/${packageJson.name.slice(packageJson.name.lastIndexOf('/') + 1)}/`,
+  // GitHub Pages serves the site under the repository name (`geojson-offset`),
+  // which differs from the package name (`geojson-offset-ts`).
+  base: `/${packageJson.homepage.slice(packageJson.homepage.lastIndexOf('/') + 1)}/`,
   route: {
-    exclude: ['components/**']
+    exclude: ['components/**'],
+    // Redirect by browser language only when an English (default) page is opened,
+    // so explicit links to /ja/ pages are respected.
+    localeRedirect: 'only-default-lang'
   },
   themeConfig: {
     socialLinks: [
@@ -223,7 +228,7 @@ define.doc({
     ],
     footer: {
       message:
-        '<p>&copy; 2026 by <a href="https://v.logue.dev">Logue</a>.<br />Licensed under the <a href="https://opensource.org/license/mit">MIT License</a>.</p>'
+        '<p>&copy; 2022-2026 by <a href="https://v.logue.dev">Logue</a>.<br />Licensed under the <a href="https://opensource.org/license/mit">MIT License</a>.</p>'
     }
   },
   plugins: [pluginFullerene()],
@@ -232,12 +237,19 @@ define.doc({
   description: packageJson.description,
   head: [['meta', { name: 'author', content: packageJson.author.name }]],
   lang: 'en',
+  // `en` is the default locale (served without a prefix); `ja` lives under `/ja/`.
   locales: [
     {
       lang: 'en',
       label: 'English',
-      title: 'My Site',
-      description: 'My site description'
+      title: packageJson.name,
+      description: packageJson.description
+    },
+    {
+      lang: 'ja',
+      label: '日本語',
+      title: packageJson.name,
+      description: 'GeoJSON の座標にオフセットを加える TypeScript ライブラリ'
     }
   ],
   // generate llms.txt
@@ -340,10 +352,11 @@ define.lint(
         '@typescript-eslint/consistent-type-definitions': 'off',
 
         // Using parent traversal is prohibited in app code. Use @/ alias instead.
+        // The demo imports the library by its package name, which is an alias of src/.
         'import/no-relative-parent-imports': [
           'error',
           {
-            ignore: ['^@/']
+            ignore: ['^@/', `^${packageJson.name}$`]
           }
         ],
         'import/order': [

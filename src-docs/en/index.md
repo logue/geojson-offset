@@ -1,50 +1,44 @@
 ---
-description: Apply fixed or random coordinate offsets to GeoJSON with a lightweight TypeScript library.
+description: geojson-offset-ts is a TypeScript library that adds fixed or random offsets to the coordinates of GeoJSON objects.
 pageType: home
 
 hero:
   name: geojson-offset-ts
-  text: Offset GeoJSON coordinates
-  tagline: A lightweight TypeScript library for applying fixed or random offsets to GeoJSON coordinates in place.
+  text: Add offsets to GeoJSON coordinates
+  tagline: A small TypeScript library that moves every position in a GeoJSON object by a fixed or random amount.
   actions:
     - theme: brand
-      text: Install from npm
-      link: https://www.npmjs.com/package/geojson-offset-ts
+      text: Get Started
+      link: /guide/getting-started
+    - theme: alt
+      text: Playground
+      link: /playground
     - theme: alt
       text: GitHub
       link: https://github.com/logue/geojson-offset
-
 features:
-  - title: Fixed offsets
-    details: Shift every coordinate in a GeoJSON object by the same X, Y, and optional Z values.
+  - title: Fixed offset
+    details: Adds the same X, Y, and optional Z values to every position.
     icon: ➡️
-  - title: Random offsets
-    details: Apply one randomly selected X, Y, and optional Z displacement to the entire GeoJSON object.
+    link: /api/offset
+  - title: Random offset
+    details: Picks one value from each range and moves the whole object by it.
     icon: 🎲
-  - title: GeoJSON support
-    details: Works with standard geometries, Features, FeatureCollections, and GeometryCollections.
+    link: /api/random-offset
+  - title: All GeoJSON types
+    details: Accepts every geometry type, Feature, FeatureCollection, and GeometryCollection.
     icon: 🌐
-  - title: TypeScript
-    details: Written in TypeScript and includes type declarations for typed GeoJSON workflows.
+    link: /guide/introduction
+  - title: Altitude aware
+    details: The Z offset is added only to positions that have a Z value. 2D positions stay 2D.
+    icon: ⛰️
+    link: /guide/usage
+  - title: Typed
+    details: Written in TypeScript. The return type is the same as the type you pass in.
     icon: 📘
+    link: /api/
+  - title: No runtime dependencies
+    details: Works in Node.js, with bundlers, and directly from a CDN as an ES module.
+    icon: 📦
+    link: /guide/getting-started
 ---
-
-## Quick start
-
-Install the package:
-
-```bash
-pnpm add geojson-offset-ts
-```
-
-Apply an offset to a GeoJSON object:
-
-```ts
-import { offset } from 'geojson-offset-ts';
-
-const point = { type: 'Point' as const, coordinates: [-78, 48] };
-offset(point, 1, -2);
-console.log(point.coordinates); // [-77, 46]
-```
-
-The input object is modified in place and returned. Offsets are added directly to coordinate values; no unit or coordinate reference system conversion is performed. See the [API examples](/api/) for random offsets and Z-coordinate behavior.

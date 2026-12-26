@@ -1,0 +1,110 @@
+---
+description: geojson-offset-ts のインストール、最初の点の移動、CDN からの読み込み方法を説明します。
+---
+
+import { PackageManagerTabs, Prompt, Tab, Tabs } from '@rspress/core/theme';
+
+import { CdnLabel } from '../../components/CdnLabel.tsx';
+
+# はじめかた
+
+## インストール
+
+<PackageManagerTabs command="install geojson-offset-ts" />
+
+型定義は `@types/geojson` の GeoJSON 型を使っています。TypeScript で使う場合は、あわせてインストールしてください。
+
+<PackageManagerTabs command="install -D @types/geojson" />
+
+コーディングエージェントにセットアップを任せることもできます。
+
+<Prompt
+  eyebrow="AI エージェント向け"
+  title="geojson-offset-ts をセットアップする"
+  description="このプロンプトをコーディングエージェントに渡すと、インストールと初期設定を任せられます。"
+  prompt={[
+    'このプロジェクトに geojson-offset-ts(GeoJSON の座標にオフセットを加えるライブラリ)をセットアップしてください。',
+    '',
+    '1. https://logue.dev/geojson-offset/llms.txt を読み、必要なページを参照する。',
+    '2. ロックファイルからパッケージマネージャーを判別し、geojson-offset-ts をインストールする。',
+    '3. TypeScript のプロジェクトなら、@types/geojson を開発用の依存として追加する。',
+    '4. どのデータをどれだけ移動するかを質問する。オフセットの単位は座標と同じになる。',
+    '5. offset と randomOffset は引数を書き換える。元のデータが必要なら structuredClone() のコピーを渡す。',
+    '6. プロジェクトの型チェックとビルドを実行し、自分の変更で生じたエラーを修正する。'
+  ].join('\n')}
+/>
+
+## 最小構成の例
+
+```ts
+import { offset } from 'geojson-offset-ts';
+
+import type { Point } from 'geojson';
+
+const point: Point = { type: 'Point', coordinates: [-78, 48] };
+
+offset(point, 1, -2);
+
+console.log(point.coordinates); // [-77, 46]
+```
+
+最初の引数には任意の GeoJSON オブジェクトを、続けて X・Y と、必要なら Z のオフセットを渡します。GeoJSON では X が経度、Y が緯度です。
+
+:::warning 入力は書き換えられます
+`offset` と `randomOffset` は、渡したオブジェクトを書き換えて、同じオブジェクトを返します。元のデータも使う場合は[元のデータを残す](./usage#元のデータを残す)を参照してください。
+:::
+
+## ランダムオフセット
+
+```ts
+import { randomOffset } from 'geojson-offset-ts';
+
+randomOffset(point, [-1, 1], [-2, 2]);
+```
+
+`randomOffset` には、固定値の代わりに軸ごとの範囲 `[min, max]` を渡します。
+
+## パッケージの export
+
+| Export         | 内容                                                                          |
+| -------------- | ----------------------------------------------------------------------------- |
+| `offset`       | 固定のオフセットを加える関数。[offset](../api/offset) を参照                  |
+| `default`      | `offset` と同じ                                                               |
+| `randomOffset` | ランダムなオフセットを加える関数。[randomOffset](../api/random-offset) を参照 |
+| `Meta`         | パッケージのバージョンとビルド日時                                            |
+
+## CDN から使う
+
+ES モジュール版には依存パッケージがないため、バンドラーや import map なしで読み込めます。
+
+<Tabs groupId="cdn">
+<Tab label={<CdnLabel name="jsdelivr" />} value="jsdelivr">
+
+```html
+<script type="module">
+  import { offset } from 'https://cdn.jsdelivr.net/npm/geojson-offset-ts@0/dist/index.es.js';
+
+  console.log(offset({ type: 'Point', coordinates: [-78, 48] }, 1, -2));
+</script>
+```
+
+</Tab>
+<Tab label={<CdnLabel name="unpkg" />} value="unpkg">
+
+```html
+<script type="module">
+  import { offset } from 'https://unpkg.com/geojson-offset-ts@0/dist/index.es.js';
+
+  console.log(offset({ type: 'Point', coordinates: [-78, 48] }, 1, -2));
+</script>
+```
+
+</Tab>
+</Tabs>
+
+`*.umd.js` は通常の `<script>` タグでは読み込めません。上の例のように ES モジュール版を使ってください。
+
+## 次のステップ
+
+- [使い方](./usage) — 高度、コレクション、Feature ごとのオフセット
+- [座標の扱い](./coordinates) — 単位、精度、`bbox`

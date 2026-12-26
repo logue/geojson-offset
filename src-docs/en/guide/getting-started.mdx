@@ -1,0 +1,110 @@
+---
+description: Install geojson-offset-ts, move your first point, and load the library from a CDN.
+---
+
+import { PackageManagerTabs, Prompt, Tab, Tabs } from '@rspress/core/theme';
+
+import { CdnLabel } from '../../components/CdnLabel.tsx';
+
+# Getting Started
+
+## Installation
+
+<PackageManagerTabs command="install geojson-offset-ts" />
+
+The type definitions use the GeoJSON types from `@types/geojson`. Install it as well if you use TypeScript:
+
+<PackageManagerTabs command="install -D @types/geojson" />
+
+Or let your coding agent do the setup:
+
+<Prompt
+  eyebrow="For your Agent"
+  title="Set up geojson-offset-ts"
+  description="Copy this prompt into your coding agent to install and set up the library."
+  prompt={[
+    'Set up geojson-offset-ts (a library that adds offsets to GeoJSON coordinates) in this project.',
+    '',
+    '1. Read https://logue.dev/geojson-offset/llms.txt and open the pages you need.',
+    '2. Detect the package manager from the lockfile and install geojson-offset-ts with it.',
+    '3. If the project uses TypeScript, install @types/geojson as a dev dependency.',
+    '4. Ask me which data to move, and by how much. The offsets use the same unit as the coordinates.',
+    '5. offset and randomOffset change their argument. Pass a structuredClone() copy if the original is still needed.',
+    "6. Run the project's type check and build, and fix any errors you introduced."
+  ].join('\n')}
+/>
+
+## Minimal example
+
+```ts
+import { offset } from 'geojson-offset-ts';
+
+import type { Point } from 'geojson';
+
+const point: Point = { type: 'Point', coordinates: [-78, 48] };
+
+offset(point, 1, -2);
+
+console.log(point.coordinates); // [-77, 46]
+```
+
+The first argument is any GeoJSON object, followed by the X, Y, and optional Z offsets. In GeoJSON, X is the longitude and Y is the latitude.
+
+:::warning The input is changed
+`offset` and `randomOffset` change the object you pass in and return that same object. See [Keeping the original](./usage#keeping-the-original) if you still need the input.
+:::
+
+## Random offset
+
+```ts
+import { randomOffset } from 'geojson-offset-ts';
+
+randomOffset(point, [-1, 1], [-2, 2]);
+```
+
+`randomOffset` takes a `[min, max]` range for each axis instead of a fixed value.
+
+## Package exports
+
+| Export         | Description                                                     |
+| -------------- | --------------------------------------------------------------- |
+| `offset`       | Adds a fixed offset. See [offset](../api/offset).               |
+| `default`      | Same as `offset`.                                               |
+| `randomOffset` | Adds a random offset. See [randomOffset](../api/random-offset). |
+| `Meta`         | Package version and build date.                                 |
+
+## Using from a CDN
+
+The ES module has no dependencies, so it can be loaded without a bundler or an import map:
+
+<Tabs groupId="cdn">
+<Tab label={<CdnLabel name="jsdelivr" />} value="jsdelivr">
+
+```html
+<script type="module">
+  import { offset } from 'https://cdn.jsdelivr.net/npm/geojson-offset-ts@0/dist/index.es.js';
+
+  console.log(offset({ type: 'Point', coordinates: [-78, 48] }, 1, -2));
+</script>
+```
+
+</Tab>
+<Tab label={<CdnLabel name="unpkg" />} value="unpkg">
+
+```html
+<script type="module">
+  import { offset } from 'https://unpkg.com/geojson-offset-ts@0/dist/index.es.js';
+
+  console.log(offset({ type: 'Point', coordinates: [-78, 48] }, 1, -2));
+</script>
+```
+
+</Tab>
+</Tabs>
+
+The `*.umd.js` build cannot be loaded with a plain `<script>` tag. Use the ES module as above.
+
+## Next steps
+
+- [Usage](./usage) — altitude, collections, and per-feature offsets.
+- [Working with Coordinates](./coordinates) — units, precision, and `bbox`.

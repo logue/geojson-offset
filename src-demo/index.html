@@ -1,155 +1,266 @@
 <!doctype html>
 <html lang="en">
   <head>
-    <meta charset="utf-8" />
+    <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light dark" />
     <meta
       name="description"
-      content="Apply precise coordinate offsets to GeoJSON features in your browser."
+      content="Try fixed and random GeoJSON coordinate offsets in your browser."
     />
-    <title>GeoJSON Offset Playground</title>
+    <title>geojson-offset-ts Demo</title>
   </head>
+
   <body>
-    <main class="main-content">
-      <section class="intro" aria-labelledby="page-title">
-        <div>
-          <p class="eyebrow">GEOJSON TOOLKIT</p>
-          <h1 id="page-title">Shift your coordinates.</h1>
-          <p class="intro-copy">
-            Apply a precise offset to every coordinate in your GeoJSON. Your data stays in your
-            browser.
-          </p>
-        </div>
-        <a
-          class="source-link"
-          href="https://github.com/logue/geojson-offset"
-          target="_blank"
-          rel="noreferrer"
-        >
-          View on GitHub <span aria-hidden="true">↗</span>
-        </a>
-      </section>
+    <noscript>This demo requires JavaScript.</noscript>
 
-      <section class="workspace" aria-label="GeoJSON offset workspace">
-        <aside class="controls-panel">
-          <div class="panel-heading">
-            <span class="step-number">01</span>
-            <div>
-              <h2>Offset values</h2>
-              <p>Set the amount to add to each coordinate.</p>
-            </div>
+    <cds-header aria-label="geojson-offset-ts Demo">
+      <cds-header-name prefix="">geojson-offset-ts Demo</cds-header-name>
+      <div class="header-actions">
+        <cds-toggle
+          id="theme-toggle"
+          hidelabel
+          label-a="Dark"
+          label-b="Light"
+          label-text="Dark mode"
+          size="sm"
+        ></cds-toggle>
+        <cds-link href="https://github.com/logue/geojson-offset" target="_blank">GitHub</cds-link>
+      </div>
+    </cds-header>
+
+    <main class="app-main">
+      <div class="demo-tabs">
+        <cds-tabs id="demo-tabs" value="fixed">
+          <cds-tab id="tab-fixed" value="fixed" aria-controls="panel-fixed">Fixed offset</cds-tab>
+          <cds-tab id="tab-random" value="random" aria-controls="panel-random">
+            Random offset
+          </cds-tab>
+          <cds-tab id="tab-types" value="types" aria-controls="panel-types">GeoJSON types</cds-tab>
+        </cds-tabs>
+      </div>
+
+      <section id="panel-fixed" class="demo-panel" role="tabpanel" aria-labelledby="tab-fixed">
+        <h2>Fixed offset</h2>
+        <p>
+          <code>offset</code> adds the same values to every position. Edit the values or the
+          GeoJSON, or open a file. The data is processed in your browser and is not uploaded.
+        </p>
+        <div class="demo-columns">
+          <div class="demo-fields">
+            <cds-number-input
+              id="fixed-x"
+              label="X offset (longitude)"
+              step="0.001"
+              value="0.004"
+            ></cds-number-input>
+            <cds-number-input
+              id="fixed-y"
+              label="Y offset (latitude)"
+              step="0.001"
+              value="0.002"
+            ></cds-number-input>
+            <cds-number-input
+              id="fixed-z"
+              label="Z offset (optional)"
+              helper-text="Added only to positions that have a Z value."
+              allow-empty
+            ></cds-number-input>
           </div>
-
-          <cds-number-input
-            id="x-offset"
-            label="X offset (longitude)"
-            type="number"
-            step="any"
-            value="0.01"
-          ></cds-number-input>
-          <cds-number-input
-            id="y-offset"
-            label="Y offset (latitude)"
-            type="number"
-            step="any"
-            value="-0.01"
-          ></cds-number-input>
-          <cds-number-input
-            id="z-offset"
-            label="Z offset (altitude, optional)"
-            type="number"
-            step="any"
-            allow-empty
-            placeholder="No change"
-          ></cds-number-input>
-
-          <div class="control-divider"></div>
-          <cds-button id="apply-button" kind="primary">
-            Apply offset <span aria-hidden="true">→</span>
-          </cds-button>
-          <cds-button id="reset-button" kind="ghost">Reset to example</cds-button>
-          <p class="privacy-note">
-            <span class="privacy-dot" aria-hidden="true"></span>
-            Processed locally in your browser
-          </p>
-        </aside>
-
-        <div class="editors">
-          <section class="editor-panel" aria-labelledby="input-heading">
-            <div class="editor-heading">
-              <div class="editor-title">
-                <span class="step-number">02</span>
-                <div>
-                  <h2 id="input-heading">Input GeoJSON</h2>
-                  <p>Edit or paste your data</p>
-                </div>
-              </div>
-              <cds-button id="upload-button" kind="tertiary" size="sm">Upload file</cds-button>
-              <input
-                id="file-input"
-                class="visually-hidden"
-                type="file"
-                accept=".json,.geojson,application/geo+json,application/json"
-                aria-label="Upload GeoJSON file"
-              />
-            </div>
+          <figure class="preview">
+            <svg id="fixed-preview" role="img" aria-label="Data before and after the offset"></svg>
+            <figcaption>
+              <span class="legend-before">Before</span>
+              <span class="legend-after">After</span>
+            </figcaption>
+          </figure>
+        </div>
+        <cds-inline-notification
+          id="fixed-error"
+          kind="error"
+          title="Could not apply the offset"
+          hide-close-button
+          low-contrast
+        ></cds-inline-notification>
+        <div class="demo-columns demo-columns--even">
+          <div>
+            <h3>Input</h3>
             <cds-textarea
-              id="input-json"
-              class="json-editor"
+              id="fixed-input"
               label="Input GeoJSON"
               hide-label
-              rows="24"
-              spellcheck="false"
-              autocapitalize="off"
-              autocomplete="off"
+              rows="18"
             ></cds-textarea>
-            <div class="editor-footer">
-              <span id="input-summary">GeoJSON input</span>
-              <cds-button id="load-example-button" kind="ghost" size="sm">
-                Load example
-              </cds-button>
+            <div class="demo-actions">
+              <cds-button id="fixed-open" kind="tertiary" size="sm">Open file</cds-button>
+              <cds-button id="fixed-reset" kind="ghost" size="sm">Reset to sample</cds-button>
+              <input
+                id="fixed-file"
+                type="file"
+                accept=".json,.geojson,application/geo+json,application/json"
+                aria-label="GeoJSON file"
+                hidden
+              />
             </div>
-          </section>
-
-          <section class="editor-panel output-panel" aria-labelledby="output-heading">
-            <div class="editor-heading">
-              <div class="editor-title">
-                <span class="step-number">03</span>
-                <div>
-                  <h2 id="output-heading">Result</h2>
-                  <p id="result-summary">Apply an offset to see the result</p>
-                </div>
-              </div>
-              <div class="result-actions">
-                <cds-button id="copy-button" kind="tertiary" size="sm">Copy</cds-button>
-                <cds-button id="download-button" kind="primary" size="sm" disabled>
-                  Download
-                </cds-button>
-              </div>
-            </div>
+          </div>
+          <div>
+            <h3>Result</h3>
             <cds-textarea
-              id="output-json"
-              class="json-editor"
-              label="Offset GeoJSON result"
+              id="fixed-output"
+              label="Offset GeoJSON"
               hide-label
-              rows="24"
+              rows="18"
               readonly
             ></cds-textarea>
-            <div class="editor-footer">
-              <span id="output-size">No result yet</span>
-              <span class="output-indicator"><span aria-hidden="true"></span> Output</span>
+            <div class="demo-actions">
+              <cds-button id="fixed-download" kind="tertiary" size="sm">Download</cds-button>
+              <cds-button id="fixed-copy" kind="ghost" size="sm">Copy</cds-button>
+              <span id="fixed-status" role="status"></span>
             </div>
-          </section>
+          </div>
         </div>
+        <h3>Source</h3>
+        <cds-code-snippet id="fixed-source" type="multi"></cds-code-snippet>
       </section>
 
-      <cds-inline-notification
-        id="status-message"
-        kind="success"
-        low-contrast
-        hide-close-button
-      ></cds-inline-notification>
+      <section
+        id="panel-random"
+        class="demo-panel"
+        role="tabpanel"
+        aria-labelledby="tab-random"
+        hidden
+      >
+        <h2>Random offset</h2>
+        <p>
+          <code>randomOffset</code> picks one value from each range per call and moves the whole
+          object by it. Turn on the toggle to call it once per feature instead.
+        </p>
+        <div class="demo-columns">
+          <div class="demo-fields">
+            <div class="demo-range">
+              <cds-number-input
+                id="random-x-min"
+                label="X min"
+                step="0.001"
+                value="-0.01"
+                hide-steppers
+              ></cds-number-input>
+              <cds-number-input
+                id="random-x-max"
+                label="X max"
+                step="0.001"
+                value="0.01"
+                hide-steppers
+              ></cds-number-input>
+            </div>
+            <div class="demo-range">
+              <cds-number-input
+                id="random-y-min"
+                label="Y min"
+                step="0.001"
+                value="-0.01"
+                hide-steppers
+              ></cds-number-input>
+              <cds-number-input
+                id="random-y-max"
+                label="Y max"
+                step="0.001"
+                value="0.01"
+                hide-steppers
+              ></cds-number-input>
+            </div>
+            <cds-toggle
+              id="random-per-feature"
+              label-a="On"
+              label-b="Off"
+              label-text="Separate offset for each feature"
+            ></cds-toggle>
+            <cds-button id="random-roll" size="md">Pick again</cds-button>
+          </div>
+          <figure class="preview">
+            <svg id="random-preview" role="img" aria-label="Data before and after the offset"></svg>
+            <figcaption>
+              <span class="legend-before">Before</span>
+              <span class="legend-after">After</span>
+            </figcaption>
+          </figure>
+        </div>
+        <cds-inline-notification
+          id="random-error"
+          kind="error"
+          title="Could not apply the offset"
+          hide-close-button
+          low-contrast
+        ></cds-inline-notification>
+        <h3>Result</h3>
+        <cds-textarea
+          id="random-output"
+          label="Offset GeoJSON"
+          hide-label
+          rows="14"
+          readonly
+        ></cds-textarea>
+        <h3>Source</h3>
+        <cds-code-snippet id="random-source" type="multi"></cds-code-snippet>
+      </section>
+
+      <section
+        id="panel-types"
+        class="demo-panel"
+        role="tabpanel"
+        aria-labelledby="tab-types"
+        hidden
+      >
+        <h2>GeoJSON types</h2>
+        <p>
+          Every supported type is passed to <code>offset</code> in the same way. This tab adds
+          <code>2</code> to X, <code>1</code> to Y, and <code>5</code> to Z. Only the Point has a Z
+          value, and a Feature with <code>geometry: null</code> does not change.
+        </p>
+        <div class="demo-columns">
+          <div class="demo-fields">
+            <cds-select id="types-select" label-text="Type"></cds-select>
+          </div>
+          <figure class="preview">
+            <svg id="types-preview" role="img" aria-label="Data before and after the offset"></svg>
+            <figcaption>
+              <span class="legend-before">Before</span>
+              <span class="legend-after">After</span>
+            </figcaption>
+          </figure>
+        </div>
+        <div class="demo-columns demo-columns--even">
+          <div>
+            <h3>Before</h3>
+            <cds-textarea
+              id="types-input"
+              label="GeoJSON before the offset"
+              hide-label
+              rows="14"
+              readonly
+            ></cds-textarea>
+          </div>
+          <div>
+            <h3>After</h3>
+            <cds-textarea
+              id="types-output"
+              label="GeoJSON after the offset"
+              hide-label
+              rows="14"
+              readonly
+            ></cds-textarea>
+          </div>
+        </div>
+        <h3>Source</h3>
+        <cds-code-snippet id="types-source" type="multi"></cds-code-snippet>
+      </section>
     </main>
+
+    <footer class="app-footer">
+      <p>
+        &copy; 2022-2026 by <a href="https://logue.dev/">Logue</a>. Licensed under the
+        <a href="https://opensource.org/license/mit">MIT License</a>.
+      </p>
+    </footer>
   </body>
 </html>

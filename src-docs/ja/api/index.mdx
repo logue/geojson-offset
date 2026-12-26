@@ -1,59 +1,49 @@
 ---
-title: API の使用例
-description: GeoJSON に固定またはランダムなオフセットを適用する方法と、座標の扱いを説明します。
+title: API の概要
+description: geojson-offset-ts の API(offset、randomOffset、パッケージのメタ情報)の概要です。
 ---
 
-# API の使用例
+# API の概要
 
-pnpm でパッケージをインストールします。
-
-```bash
-pnpm add geojson-offset-ts
-```
-
-## 対応している GeoJSON 型
-
-Point、MultiPoint、LineString、MultiLineString、Polygon、MultiPolygon、Feature、FeatureCollection、GeometryCollection に対応しています。`geometry: null` の Feature は変更されません。TopoJSON には対応していません。
-
-## 固定オフセットを適用する
-
-`offset` は指定した値を座標に加算し、同じ GeoJSON オブジェクトを返します。入力オブジェクトはその場で変更されます。
+| ページ                          | 内容                                           |
+| ------------------------------- | ---------------------------------------------- |
+| [offset](./offset)              | すべての座標に固定の値を加えます。             |
+| [randomOffset](./random-offset) | 指定した範囲からランダムに選んだ値を加えます。 |
 
 ```ts
-import type { FeatureCollection, Point } from 'geojson';
-import { offset } from 'geojson-offset-ts';
+import { offset, randomOffset } from 'geojson-offset-ts';
 
-const geojson: FeatureCollection<Point> = {
-  type: 'FeatureCollection',
-  features: [
-    {
-      type: 'Feature',
-      geometry: { type: 'Point', coordinates: [-78, 48] },
-      properties: {}
-    }
-  ]
-};
-
-offset(geojson, 1, -2);
-console.log(geojson.features[0]?.geometry.coordinates);
-// [ -77, 46 ]
+offset(geojson, 0.01, -0.01);
+randomOffset(geojson, [-0.01, 0.01], [-0.01, 0.01]);
 ```
 
-省略可能な3番目のオフセットを指定すると、Z 値を持つ位置の Z 座標も変更します。2次元座標に Z 座標は追加されません。
+どちらの関数も、渡したオブジェクトを書き換えて、同じオブジェクトを返します。
+
+## 渡せる値
+
+引数 `geojson` には、[`@types/geojson`](https://www.npmjs.com/package/@types/geojson) の次の型を渡せます。
+
+- `Geometry`(`GeometryCollection` を含む)
+- `Feature`(`geometry: null` のものを含む)
+- `FeatureCollection`
+
+戻り値の型は引数の型と同じです。たとえば `Feature<Point>` を渡すと `Feature<Point>` が返ります。
+
+:::tip TypeScript のオブジェクトリテラル
+オブジェクトを変数に代入すると、TypeScript は `type: 'Point'` を `string` と推論します。`const point: Point = { … }` のように型注釈を付けると、そのまま渡せます。
+:::
+
+## `Meta`
+
+パッケージのバージョンとビルド日時です。
 
 ```ts
-offset(geojson, 1, -2, 0.5);
+import { Meta } from 'geojson-offset-ts';
+
+console.log(Meta.version, Meta.date);
 ```
 
-## ランダムオフセットを適用する
-
-`randomOffset` は指定した `[min, max]` の範囲から X と Y の値をそれぞれ1つ選び、オブジェクト内のすべての位置に同じ値を適用します。Z の範囲も指定できます。各範囲には有限な数値を2つ以上指定してください。
-
-```ts
-import { randomOffset } from 'geojson-offset-ts';
-
-randomOffset(geojson, [-1, 1], [-2, 2]);
-randomOffset(geojson, [-1, 1], [-2, 2], [-0.5, 0.5]);
-```
-
-`geometry: null` の Feature は変更されません。X・Y と指定した場合の Z のオフセットには有限な数値が必要です。オフセットは座標値に直接加算され、単位や座標参照系の変換は行われません。関数は入力オブジェクトをその場で変更するため、元の GeoJSON を保持するには呼び出す前にコピーを作成してください。
+| プロパティ | 型       | 説明                      |
+| ---------- | -------- | ------------------------- |
+| `version`  | `string` | パッケージのバージョン    |
+| `date`     | `string` | ビルド日時(ISO 8601 形式) |

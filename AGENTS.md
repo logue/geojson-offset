@@ -51,7 +51,7 @@ When you open the project in VS Code, you'll be prompted to install recommended 
 This project uses the Rstack CLI as a unified interface for the library,
 demo, tests, and linting:
 
-- **Rslib** - Builds the library for distribution (ESM and UMD)
+- **Rslib** - Builds the library for distribution (ESM)
   - Command: `pnpm run build`
   - Output: `dist/` (published to npm)
 - **Rsbuild** - Builds the demo (Playground).

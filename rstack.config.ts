@@ -4,6 +4,7 @@ import { define } from 'rstack';
 
 import { readFileSync } from 'node:fs';
 
+import { pluginFullerene } from '@c60/rspress';
 import prettierPlugin from 'eslint-config-prettier';
 
 /**
@@ -205,12 +206,27 @@ define.doc({
   themeConfig: {
     socialLinks: [
       {
+        icon: 'x',
+        mode: 'link',
+        content: 'https://x.com/logue256'
+      },
+      {
         icon: 'github',
         mode: 'link',
         content: packageJson.homepage
+      },
+      {
+        icon: 'npm',
+        mode: 'link',
+        content: `https://www.npmjs.com/package/${packageJson.name}`
       }
-    ]
+    ],
+    footer: {
+      message:
+        '<p>&copy; 2026 by <a href="https://v.logue.dev">Logue</a>.<br />Licensed under the <a href="https://opensource.org/license/mit">MIT License</a>.</p>'
+    }
   },
+  plugins: [pluginFullerene()],
   // Site information settings
   title: packageJson.name,
   description: packageJson.description,

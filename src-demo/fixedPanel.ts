@@ -7,8 +7,9 @@ import {
   setError,
   type ValueElement
 } from './helpers/dom';
+import { createEditor } from './helpers/editor';
 import { parse, stringify } from './helpers/geojson';
-import { renderPreview } from './helpers/preview';
+import { createPreview } from './helpers/preview';
 import { sample } from './helpers/sample';
 
 /** "Fixed offset" tab: edit or open GeoJSON, then copy or download the result. */
@@ -16,9 +17,9 @@ export function setupFixedPanel(): void {
   const xInput = query<ValueElement>('#fixed-x');
   const yInput = query<ValueElement>('#fixed-y');
   const zInput = query<ValueElement>('#fixed-z');
-  const input = query<ValueElement>('#fixed-input');
-  const output = query<ValueElement>('#fixed-output');
-  const preview = query<SVGSVGElement>('#fixed-preview');
+  const input = createEditor('#fixed-input', 'Input GeoJSON');
+  const output = createEditor('#fixed-output', 'Offset GeoJSON');
+  const preview = createPreview(query('#fixed-preview'));
   const errorMessage = query<NotificationElement>('#fixed-error');
   const fileInput = query<HTMLInputElement>('#fixed-file');
   const copyButton = query<DisableableElement>('#fixed-copy');
@@ -31,11 +32,11 @@ export function setupFixedPanel(): void {
       const source = parse(input.value);
       const z = zInput.value.trim() === '' ? undefined : readNumber(zInput);
       const result = fixedOffset(source, readNumber(xInput), readNumber(yInput), z);
-      renderPreview(preview, source, result);
+      preview.render(source, result);
       output.value = stringify(result);
       setError(errorMessage);
     } catch (error) {
-      preview.replaceChildren();
+      preview.clear();
       output.value = '';
       setError(errorMessage, error);
     }
@@ -48,7 +49,6 @@ export function setupFixedPanel(): void {
     if (!file) return;
     try {
       input.value = await file.text();
-      update();
     } catch (error) {
       setError(errorMessage, error);
     } finally {
@@ -75,10 +75,13 @@ export function setupFixedPanel(): void {
     URL.revokeObjectURL(url);
   };
 
+  input.value = stringify(sample);
+
   for (const field of [xInput, yInput, zInput]) {
     field.addEventListener('cds-number-input', update);
   }
-  input.addEventListener('input', update);
+  // Also sent when `value` is set from code.
+  input.addEventListener('change', update);
   fileInput.addEventListener('change', () => void openFile());
   copyButton.addEventListener('click', () => void copy());
   downloadButton.addEventListener('click', download);
@@ -87,9 +90,7 @@ export function setupFixedPanel(): void {
   });
   query('#fixed-reset').addEventListener('click', () => {
     input.value = stringify(sample);
-    update();
   });
 
-  input.value = stringify(sample);
   update();
 }

@@ -18,6 +18,16 @@
     "type": "git",
     "url": "git+https://github.com/logue/geojson-offset.git"
   },
+  "funding": [
+    {
+      "type": "github",
+      "url": "https://github.com/sponsors/logue"
+    },
+    {
+      "type": "ko-fi",
+      "url": "https://ko-fi.com/logue"
+    }
+  ],
   "license": "MIT",
   "author": {
     "name": "Logue",
@@ -74,9 +84,15 @@
   },
   "dependencies": {},
   "devDependencies": {
-    "@c60/rspress": "^0.3.0",
+    "@c60/codemirror-theme": "^0.2.0",
+    "@c60/rspress": "^0.4.0",
+    "@carbon/icon-helpers": "^10.87.0",
+    "@carbon/icons": "^11.94.0",
     "@carbon/styles": "^1.122.0",
     "@carbon/web-components": "^2.70.0",
+    "@codemirror/lang-javascript": "^6.2.5",
+    "@codemirror/lang-json": "^6.0.2",
+    "@codemirror/view": "^6.44.5",
     "@rsbuild/plugin-sass": "^2.1.1",
     "@rsbuild/plugin-type-check": "^2.0.0",
     "@rsdoctor/agent-cli": "^0.1.2",
@@ -87,19 +103,23 @@
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
+    "codemirror": "^6.0.2",
     "cross-env": "^10.1.0",
     "eslint-config-prettier": "^10.2.0",
     "happy-dom": "^21.0.4",
     "npm-run-all2": "^9.1.0",
-    "prettier-plugin-yaml": "^1.4.3",
+    "ol": "^10.11.0",
+    "prettier-plugin-yaml": "^1.5.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "rimraf": "^6.1.6",
+    "rimraf": "^6.1.7",
     "rstack": "^0.10.3",
     "taze": "^21.4.0",
-    "typescript": "^7.1.2"
+    "typescript": "^7.1.2",
+    "vue": "^3.5.48",
+    "vue-codemirror6": "^1.9.1"
   },
-  "packageManager": "pnpm@12.30.1",
+  "packageManager": "pnpm@12.31.0",
   "engines": {
     "node": ">=22",
     "pnpm": ">=12.19"

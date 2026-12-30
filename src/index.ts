@@ -153,4 +153,6 @@ export const randomOffset = <T extends GeoJsonValue>(
   return offset(geojson, xOffset, yOffset, zOffset);
 };
 
-export { offset as default, GeoJsonValue };
+export { offset as default };
+
+export { type GeoJsonValue } from '@/types/GeoJsonValue';

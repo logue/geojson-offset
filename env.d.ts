@@ -1,6 +1,12 @@
 // declare module '*.css';
 declare module '*.scss';
 
+// `@carbon/icons` has no type definitions.
+declare module '@carbon/icons/es/*' {
+  const icon: Parameters<typeof import('@carbon/icon-helpers').toSVG>[0];
+  export default icon;
+}
+
 interface ImportMetaEnv {
   /** package.json version value. */
   readonly APP_VERSION: string;

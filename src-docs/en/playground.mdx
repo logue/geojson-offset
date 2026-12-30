@@ -1,5 +1,5 @@
 ---
-description: Live demo of geojson-offset-ts — fixed offsets, random offsets, and every supported GeoJSON type.
+description: Live demo of geojson-offset-ts — edit GeoJSON or open a file, apply fixed or random offsets, and compare the result on a map.
 pageType: doc-wide
 sidebar: false
 ---
@@ -8,6 +8,20 @@ import { DemoIframe } from '../components/DemoIframe.tsx';
 
 # Playground
 
-Try geojson-offset-ts in your browser. Each tab shows a live demo together with its source code.
+Try geojson-offset-ts in your browser. Each tab shows the data before and after the offset on a map, together with the source code of the demo.
+
+- **Fixed offset**: edit the GeoJSON or open a file, then copy or download the result.
+- **Random offset**: compare one offset for all the data with a separate offset for each feature.
+- **GeoJSON types**: see the result for each supported type.
+
+Click the map before dragging it or zooming with the mouse wheel.
+
+:::info
+Your GeoJSON is processed in the browser and is not uploaded. The map tiles for the area shown are loaded from [OpenStreetMap](https://www.openstreetmap.org/).
+:::
+
+:::warning Longitude and latitude only
+The map treats coordinates as WGS 84 longitude and latitude. The library also works with projected coordinates, but the map does not show them in the right place.
+:::
 
 <DemoIframe src="demo/index.html" title="geojson-offset-ts Playground" />

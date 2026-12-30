@@ -10,94 +10,53 @@
 [![X Follow](https://img.shields.io/twitter/follow/logue256?style=plastic)](https://x.com/logue256)
 [![GitHub Sponsors](https://img.shields.io/github/sponsors/logue?label=Sponsor&logo=github&color=ea4aaa)](https://github.com/sponsors/logue)
 
-GeoJSON の座標にオフセットを適用するための TypeScript 製ライブラリです。
-このパッケージは、固定値によるオフセットとランダムなオフセットの両方を提供します。
+[GeoJSON](https://datatracker.ietf.org/doc/html/rfc7946) の座標に、固定またはランダムなオフセットを加える小さな TypeScript ライブラリです。すべての GeoJSON 型に対応し、実行時の依存パッケージはありません。
+
+**📖 ドキュメント: <https://logue.dev/geojson-offset/ja/>** ([English](https://logue.dev/geojson-offset/) | [日本語](https://logue.dev/geojson-offset/ja/))
 
 ## インストール
 
-```bash
+```sh
 pnpm add geojson-offset-ts
 ```
 
-## 対応している GeoJSON 型
+TypeScript で使う場合は、`@types/geojson` もインストールしてください。
 
-次の GeoJSON 型をサポートしています。
+```sh
+pnpm add -D @types/geojson
+```
 
-- Point
-- MultiPoint
-- LineString
-- MultiLineString
-- Polygon
-- MultiPolygon
-- Feature
-- FeatureCollection
-- GeometryCollection
-
-Feature の `geometry` が `null` の場合、その Feature は変更されません。
-[TopoJSON](https://github.com/topojson/topojson) はサポートしていません。利用前に GeoJSON に変換してください。
-
-## 使い方
-
-> どちらの関数も入力オブジェクトをその場で変更し、同じオブジェクトを返します。元の GeoJSON を保持したい場合は、呼び出し前にコピーを作成してください。
+## クイックスタート
 
 ```ts
 import { offset, randomOffset } from 'geojson-offset-ts';
 
-const geojson = {
-  type: 'FeatureCollection',
-  features: [
-    {
-      type: 'Feature',
-      geometry: {
-        type: 'Point',
-        coordinates: [-78, 48]
-      },
-      properties: {}
-    }
-  ]
-};
+import type { Point } from 'geojson';
 
-offset(geojson, -1, 1);
-offset(geojson, 0, 0, 0.5);
+const point: Point = { type: 'Point', coordinates: [-78, 48] };
 
-randomOffset(geojson, [0, 10], [-10, 10]);
-randomOffset(geojson, [0, 10], [-10, 10], [-5, 5]);
+offset(point, 1, -2);
+console.log(point.coordinates); // [-77, 46]
+
+// [min, max] の各範囲から値を 1 つずつ選んで加える
+randomOffset(point, [-1, 1], [-2, 2]);
 ```
 
-## API
+> [!IMPORTANT]
+> どちらの関数も、渡したオブジェクトを書き換えて、同じオブジェクトを返します。元のデータを残すには、`structuredClone(geojson)` などでコピーを渡してください。
 
-### offset(geojson, xOffset, yOffset, zOffset?)
+高度の変更、Feature ごとの移動、CDN からの利用、API リファレンスについては、[ドキュメント](https://logue.dev/geojson-offset/ja/guide/getting-started)を参照してください。
 
-指定した GeoJSON オブジェクト内の座標に、同じ固定オフセットを加算し、変更後のオブジェクトを返します。
+## リンク
 
-- `xOffset`: 有限な X 座標のオフセット
-- `yOffset`: 有限な Y 座標のオフセット
-- `zOffset`: 任意。有限な Z 座標のオフセット。Z 座標を持つ位置にのみ加算され、2次元座標にZ座標は追加されません。
+- [ドキュメント](https://logue.dev/geojson-offset/ja/)
+- [Playground](https://logue.dev/geojson-offset/ja/playground)
+- [API リファレンス](https://logue.dev/geojson-offset/ja/api/)
+- [変更履歴](CHANGELOG.md)
 
-### randomOffset(geojson, xRange, yRange, zRange?)
+## ライセンス
 
-各範囲からランダムなオフセットを1つ選び、同じ X・Y と任意の Z の値を GeoJSON 全体に適用します。
+©2022-2026 by Logue.
+[MIT License](LICENSE) で公開しています。
 
-- `xRange`: X 座標用の `[min, max]`
-- `yRange`: Y 座標用の `[min, max]`
-- `zRange`: 任意。Z 座標用の `[min, max]`
-
-各範囲には有限な数値を2つ以上指定してください。Feature の `geometry` が `null` の場合、その Feature は変更されません。
-
-オフセットは座標値に直接加算されます。距離単位や座標参照系の変換は行いません。
-
-## 開発
-
-### テスト
-
-このプロジェクトでは [Rstest](https://rstest.dev/) を使ってユニットテストを実行します。
-
-```bash
-# テストを実行
-pnpm test
-
-# ウォッチモードで実行
-pnpm test:watch
-```
-
-テストスイートでは、基本ジオメトリだけでなく Feature や GeometryCollection の扱いも確認しています。
+Haoliang Yu 氏の [geojson-offset](https://github.com/haoliangyu/geojson-offset) を TypeScript に移植したものです。

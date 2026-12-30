@@ -1,6 +1,6 @@
 ---
 title: API の概要
-description: geojson-offset-ts の API(offset、randomOffset、パッケージのメタ情報)の概要です。
+description: geojson-offset-ts の API(offset、randomOffset、GeoJsonValue 型、パッケージのメタ情報)の概要です。
 ---
 
 # API の概要
@@ -32,6 +32,19 @@ randomOffset(geojson, [-0.01, 0.01], [-0.01, 0.01]);
 :::tip TypeScript のオブジェクトリテラル
 オブジェクトを変数に代入すると、TypeScript は `type: 'Point'` を `string` と推論します。`const point: Point = { … }` のように型注釈を付けると、そのまま渡せます。
 :::
+
+## `GeoJsonValue`
+
+渡せる値を表す型です(0.5.0 以降)。このライブラリを呼び出す関数を自分で書くときに使えます。
+
+```ts
+import { type GeoJsonValue, offset } from 'geojson-offset-ts';
+
+/** 元のデータを残し、移動したコピーを返す */
+function movedCopy<T extends GeoJsonValue>(geojson: T, x: number, y: number): T {
+  return offset(structuredClone(geojson), x, y);
+}
+```
 
 ## `Meta`
 

@@ -1,6 +1,6 @@
 ---
 title: API Overview
-description: Overview of the geojson-offset-ts API — offset, randomOffset, and the package metadata.
+description: Overview of the geojson-offset-ts API — offset, randomOffset, the GeoJsonValue type, and the package metadata.
 ---
 
 # API Overview
@@ -32,6 +32,19 @@ The return type is the type of the argument. For example, a `Feature<Point>` is 
 :::tip Object literals in TypeScript
 TypeScript infers `type: 'Point'` as `string` when an object is assigned to a variable. Add a type annotation, such as `const point: Point = { … }`, so that the object is accepted.
 :::
+
+## `GeoJsonValue`
+
+The type of the accepted values, exported since 0.5.0. Use it for your own functions that call the library:
+
+```ts
+import { type GeoJsonValue, offset } from 'geojson-offset-ts';
+
+/** Returns a moved copy and keeps the original. */
+function movedCopy<T extends GeoJsonValue>(geojson: T, x: number, y: number): T {
+  return offset(structuredClone(geojson), x, y);
+}
+```
 
 ## `Meta`
 

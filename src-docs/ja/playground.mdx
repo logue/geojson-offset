@@ -1,5 +1,5 @@
 ---
-description: geojson-offset-ts のライブデモです。固定オフセット、ランダムオフセット、対応する GeoJSON の型を試せます。
+description: geojson-offset-ts のライブデモです。GeoJSON を編集するかファイルを開いて、固定またはランダムなオフセットの結果を地図で比較できます。
 pageType: doc-wide
 sidebar: false
 ---
@@ -8,6 +8,20 @@ import { DemoIframe } from '../components/DemoIframe.tsx';
 
 # Playground
 
-ブラウザで geojson-offset-ts を試せます。各タブにはデモとそのソースコードがあります(デモの説明文は英語です)。
+ブラウザで geojson-offset-ts を試せます。各タブでは、移動前と移動後のデータを地図で比較でき、デモのソースコードも確認できます(デモの表示は英語です)。
+
+- **Fixed offset**(固定オフセット):GeoJSON を編集するかファイルを開き、結果をコピーまたはダウンロードできます。
+- **Random offset**(ランダムオフセット):全体を同じ値で移動した場合と、Feature ごとに別々の値で移動した場合を比較できます。
+- **GeoJSON types**(GeoJSON の型):対応する型ごとの結果を確認できます。
+
+地図のドラッグやマウスホイールでの拡大・縮小は、地図をクリックすると使えるようになります。
+
+:::info
+GeoJSON はブラウザ内で処理され、アップロードされません。地図のタイルは、表示範囲に応じて [OpenStreetMap](https://www.openstreetmap.org/) から読み込みます。
+:::
+
+:::warning 地図に表示できるのは経度・緯度のみ
+地図では、座標を WGS 84 の経度・緯度として扱います。ライブラリ自体は投影座標にも使えますが、地図上では正しい位置に表示されません。
+:::
 
 <DemoIframe src="demo/index.html" title="geojson-offset-ts Playground" />

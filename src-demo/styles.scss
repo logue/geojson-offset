@@ -163,44 +163,53 @@ cds-inline-notification {
   }
 }
 
-// The field inherits its font from the host.
-cds-textarea {
-  font-family: 'IBM Plex Mono', Menlo, monospace;
+code-mirror {
+  // Used inside the shadow DOM (see `helpers/editor.ts`).
+  --editor-height: 20rem;
+
+  display: block;
+  border: 1px solid carbon-theme.$border-subtle-01;
+
+  &:focus-within {
+    outline: 2px solid carbon-theme.$focus;
+    outline-offset: -1px;
+  }
+}
+
+// As tall as the code, up to a limit.
+code-mirror.source {
+  --editor-height: auto;
+  --editor-max-height: 25rem;
+}
+
+#fixed-input,
+#fixed-output {
+  --editor-height: 25rem;
+}
+
+.preview-map {
+  height: 17.5rem;
+  border: 1px solid carbon-theme.$border-subtle-01;
+
+  &:focus-visible {
+    outline: 2px solid carbon-theme.$focus;
+    outline-offset: -2px;
+  }
+
+  // Colors of the OpenLayers controls.
+  --ol-background-color: #{carbon-theme.$layer-01};
+  --ol-subtle-background-color: #{carbon-theme.$border-subtle-01};
+  --ol-subtle-foreground-color: #{carbon-theme.$text-secondary};
+  --ol-foreground-color: #{carbon-theme.$text-primary};
+  --ol-partial-background-color: #{carbon-theme.$layer-01};
+
+  .ol-attribution a {
+    color: carbon-theme.$link-primary;
+  }
 }
 
 .preview {
   margin: 0;
-
-  svg {
-    display: block;
-    width: 100%;
-    height: 17.5rem;
-    border: 1px solid carbon-theme.$border-subtle-01;
-    background: carbon-theme.$layer-01;
-  }
-
-  path {
-    fill: none;
-    stroke: currentColor;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    stroke-width: 2;
-  }
-
-  .preview-area {
-    fill: currentColor;
-    fill-opacity: 0.15;
-    fill-rule: evenodd;
-  }
-
-  .preview-point {
-    stroke-width: 10;
-  }
-
-  // Dashes tell the two states apart without relying on color.
-  .preview-before :is(.preview-area, .preview-line) {
-    stroke-dasharray: 5 5;
-  }
 
   figcaption {
     @include type.type-style('label-01');
@@ -211,12 +220,10 @@ cds-textarea {
   }
 }
 
-.preview-before,
 .legend-before::before {
   color: carbon-theme.$icon-secondary;
 }
 
-.preview-after,
 .legend-after::before {
   color: carbon-theme.$link-primary;
 }

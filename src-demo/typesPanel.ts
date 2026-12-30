@@ -1,7 +1,8 @@
 import { samples, shiftSample } from './demos/geometryTypes';
 import { query, type ValueElement } from './helpers/dom';
+import { createEditor } from './helpers/editor';
 import { stringify } from './helpers/geojson';
-import { renderPreview } from './helpers/preview';
+import { createPreview } from './helpers/preview';
 
 import type { GeoJSON } from 'geojson';
 
@@ -12,15 +13,15 @@ const isSampleName = (value: string): value is SampleName => Object.hasOwn(sampl
 /** "GeoJSON types" tab: the same call for every supported type. */
 export function setupTypesPanel(): void {
   const select = query<ValueElement>('#types-select');
-  const input = query<ValueElement>('#types-input');
-  const output = query<ValueElement>('#types-output');
-  const preview = query<SVGSVGElement>('#types-preview');
+  const input = createEditor('#types-input', 'GeoJSON before the offset');
+  const output = createEditor('#types-output', 'GeoJSON after the offset');
+  const preview = createPreview(query('#types-preview'));
 
   const update = (name: string): void => {
     if (!isSampleName(name)) return;
     const before = structuredClone(samples[name]) as GeoJSON;
     const after = shiftSample(name) as GeoJSON;
-    renderPreview(preview, before, after);
+    preview.render(before, after);
     input.value = stringify(before);
     output.value = stringify(after);
   };
